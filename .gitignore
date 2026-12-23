@@ -29,3 +29,5 @@ Thumbs.db
 .claude/
 .windsurf/
 skills-lock.json
+# Local editor settings
+.vscode/
