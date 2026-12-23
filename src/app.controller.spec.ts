@@ -15,8 +15,8 @@ describe('AppController', () => {
   });
 
   describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
+    it('mengembalikan status API', () => {
+      expect(appController.getHello()).toBe('Q&A Forum API sedang berjalan');
     });
   });
 });

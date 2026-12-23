@@ -1,98 +1,212 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Q&A Forum API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A REST API for a simple Q&A forum, built for RevoU Code Challenge #2. Users can register, log in and post discussion threads. Everyone can read threads, but only the owner of a thread can update or delete it.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Technology stack
 
-## Description
+- Node.js, NestJS 11 and TypeScript
+- PostgreSQL with Prisma ORM 7
+- JWT authentication (Passport) and bcrypt password hashing
+- Swagger / OpenAPI documentation
+- Jest and Supertest
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Architecture
 
-## Project setup
+Code is grouped by feature, and each request follows the same path:
 
-```bash
-$ npm install
+```text
+Controller → Service → Repository → Prisma → PostgreSQL
 ```
 
-## Compile and run the project
-
-```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+```text
+src/
+├── auth/       # Register, login, JWT strategy and guard
+├── users/      # Public user profile
+├── threads/    # Thread CRUD and ownership checks
+├── prisma/     # Database connection
+├── validation.pipe.ts
+├── app.module.ts
+└── main.ts
 ```
 
-## Run tests
+- **Controller**: receives the request and returns the response.
+- **Service**: contains the business rules, such as ownership checks.
+- **Repository**: runs the database queries.
+
+One user can have many threads (`Thread.userId` → `User.id`).
+
+## Prerequisites
+
+- Node.js 22 (22.12+) or 24+
+- npm
+- A running PostgreSQL server
+
+## Installation
+
+1. Clone the repository, open its folder and install the dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Copy the environment file. On Windows Command Prompt, use `copy` instead of `cp`.
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Fill in `.env`:
+
+   | Variable            | Description                                                   |
+   | ------------------- | ------------------------------------------------------------- |
+   | `PORT`              | Port used by the API (default `3000`)                         |
+   | `DATABASE_URL`      | PostgreSQL connection string                                  |
+   | `TEST_DATABASE_URL` | Separate database for E2E tests; its name must end in `_test` |
+   | `JWT_SECRET`        | Long random secret used to sign JWT tokens                    |
+
+4. Create the tables and generate Prisma Client:
+
+   ```bash
+   npx prisma migrate deploy
+   npx prisma generate
+   ```
+
+5. Add the sample data (optional):
+
+   ```bash
+   npx prisma db seed
+   ```
+
+6. Start the API:
+
+   ```bash
+   npm run start:dev
+   ```
+
+The API runs at `http://localhost:3000/api`.
+
+## Sample data
+
+The seed adds the two users (`U001`, `U002`) and three threads (`T101`, `T102`, `T103`) from the assignment. After seeding an empty database, the next user is `U003` and the next thread is `T104`.
+
+| Username  | Email                 | Password       |
+| --------- | --------------------- | -------------- |
+| `johndoe` | `johndoe@example.com` | `Password123!` |
+| `janedoe` | `jane@example.com`    | `Password123!` |
+
+The seed can be run more than once. It only adds missing records and never updates or deletes existing ones. If one of these emails is already registered, that account keeps its current password. These accounts are for local demos only.
+
+To start again with only the sample data, reset the local database and seed it. **This permanently deletes all data in the `DATABASE_URL` database**, so never run it on a production database.
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npx prisma migrate reset
+npx prisma db seed
 ```
 
-## Deployment
+## ID format
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+PostgreSQL sequences create the IDs automatically, so clients never send one.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+| Data   | Format                       | First automatic ID |
+| ------ | ---------------------------- | ------------------ |
+| User   | `U001`, `U002`, ..., `U1000` | `U003`             |
+| Thread | `T101`, `T102`, ..., `T1000` | `T104`             |
+
+- `U001`-`U002` and `T101`-`T103` are reserved for the sample data.
+- Numbers can be skipped, for example after a failed insert. This is normal for sequences.
+- `npx prisma db seed` also sets the sequences to continue from the highest existing ID.
+
+### Upgrading a database that still uses UUIDs
+
+The migration `use_sequential_ids` renames existing IDs and keeps all accounts, password hashes and threads.
+
+1. Stop the API and back up the database.
+2. Run `npx prisma migrate deploy`, then `npx prisma generate`.
+3. Start the API and log in again, because older tokens still contain the old user ID.
+
+## API endpoints
+
+| Method | Endpoint                  | Description           | Auth       |
+| ------ | ------------------------- | --------------------- | ---------- |
+| POST   | `/api/auth/register`      | Register a new user   | No         |
+| POST   | `/api/auth/login`         | Log in and get a JWT  | No         |
+| GET    | `/api/users/:id`          | View a public profile | No         |
+| POST   | `/api/threads`            | Create a thread       | Yes        |
+| GET    | `/api/threads`            | List all threads      | No         |
+| GET    | `/api/threads/my-threads` | List your own threads | Yes        |
+| GET    | `/api/threads/:id`        | View one thread       | No         |
+| PUT    | `/api/threads/:id`        | Update a thread       | Owner only |
+| DELETE | `/api/threads/:id`        | Delete a thread       | Owner only |
+
+For protected endpoints, send the token from the login response:
+
+```text
+Authorization: Bearer <access_token>
+```
+
+| Status | Meaning                                       |
+| ------ | --------------------------------------------- |
+| 400    | Invalid input or email already registered     |
+| 401    | Wrong login details, or missing/invalid token |
+| 403    | The thread belongs to another user            |
+| 404    | User or thread not found                      |
+| 500    | Unexpected server error                       |
+
+## Build and test
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm run build        # Build the project
+npm run start:prod   # Run the build
+npm test             # Unit tests
+npm run test:e2e     # End-to-end tests
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+The end-to-end tests use only the database in `TEST_DATABASE_URL`, never the one in `DATABASE_URL`. The test command creates and migrates that database automatically and stops if its name does not end in `_test`.
 
-## Resources
+## Swagger documentation
 
-Check out a few resources that may come in handy when working with NestJS:
+Open `http://localhost:3000/docs` while the API is running. To try protected endpoints, log in, click **Authorize** and paste the `access_token`.
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+![Swagger overview](docs/screenshots/00-overview.png)
 
-## Support
+### Authentication
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+**POST /api/auth/register**
 
-## Stay in touch
+![Register](docs/screenshots/01-register.png)
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+**POST /api/auth/login**
 
-## License
+![Login](docs/screenshots/02-login.png)
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+### Users
+
+**GET /api/users/:id**
+
+![User profile](docs/screenshots/03-user-profile.png)
+
+### Threads
+
+**POST /api/threads**
+
+![Create thread](docs/screenshots/04-create-thread.png)
+
+**GET /api/threads**
+
+![List threads](docs/screenshots/05-list-threads.png)
+
+**GET /api/threads/my-threads**
+
+![My threads](docs/screenshots/06-my-threads.png)
+
+**GET /api/threads/:id**
+
+![Thread detail](docs/screenshots/07-thread-detail.png)
+
+**PUT /api/threads/:id**
+
+![Update thread](docs/screenshots/08-update-thread.png)
+
+**DELETE /api/threads/:id**
+
+![Delete thread](docs/screenshots/09-delete-thread.png)

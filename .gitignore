@@ -5,28 +5,16 @@ node_modules/
 dist/
 coverage/
 
-# Environment variables
-.env
-.env.*
-!.env.example
-
-# Logs
-*.log
-npm-debug.log*
-
-# Operating system
-.DS_Store
-Thumbs.db# Dependencies
-node_modules/
-
-# Build output
-dist/
-coverage/
+# Generated Prisma Client
+src/generated/prisma/
 
 # Environment variables
 .env
 .env.*
 !.env.example
+
+# Database backups
+backup-*.sql
 
 # Logs
 *.log
@@ -35,3 +23,9 @@ npm-debug.log*
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Prisma-generated AI agent configurations
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
